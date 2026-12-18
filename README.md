@@ -1,14 +1,18 @@
-# Sound Blaster AE-9 ACM wake workaround
+# Creative Sound Blaster AE-9 ACM won't turn on after cold boot or sleep
 
-The external Audio Control Module (ACM) sometimes stayed completely dark after a cold boot or resume from sleep. The volume knob stopped responding, yet Windows still showed a healthy AE-9 and all six audio endpoints.
+If your Sound Blaster AE-9 shows up in Windows 11 but the external Audio Control Module (ACM) stays black at startup or won't wake up after sleep, try this [reversible PowerShell workaround](#try-it). It enables a recovery delay in Creative's AE Series driver.
 
 On one affected PC, enabling Creative's undocumented `AcmEnable12VLowWait` setting was followed by four successful tests, including overnight sleep. **The physical cause remains unconfirmed.** The issue was intermittent, and some boots succeeded before the change too.
 
-## Is this the same issue?
+## AE-9 ACM not working even though Windows detects the sound card?
 
-- The ACM display and knob ring stay dark, and turning the knob has no effect.
-- Device Manager still shows the Sound Blaster AE-9 without a warning.
-- Restarting Creative services does not wake the ACM.
+All three symptoms occurred together on the affected PC.
+
+- **No LED or display.** The desktop module looks like it has no power. Both the volume display and the LED ring stay dark.
+- **Volume knob not responding.** Turning it does nothing, even after restarting the Creative audio services.
+- **Sound card still detected.** Device Manager shows the AE-9 without a warning, and all six Windows audio endpoints are active.
+
+The same issue can look like an intermittent connection. On this PC, the ACM sometimes came back after reconnecting the cable. A shutdown and power-on also restored it on one occasion when a restart alone failed.
 
 If the card itself is missing, or only the lights are off, start with [Creative's AE-9 troubleshooting guide](https://support.creative.com/kb/ShowArticle.aspx?sid=200220). It covers the ACM cable, the card's six-pin power connection and LED settings.
 
@@ -44,7 +48,7 @@ Use this only if the value was absent before you applied the workaround. Undo re
 
 Run as administrator, then restart Windows. A driver reinstall may also reset the setting or change the device key.
 
-## What changes
+## How the AE-9 registry workaround works
 
 The script gets the current driver key from Windows Plug and Play. Never copy another PC's four-digit class index. Only one value changes.
 
