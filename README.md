@@ -75,3 +75,28 @@ Before the change, one failed cold boot stayed dark through a restart. A subsequ
 | Resume after overnight sleep | Woke up |
 
 These are four observations on one PC. If you try it, [report your results](https://github.com/Borok93/ae9-acm-wake-fix/issues) with driver version, motherboard, BIOS, number of cycles and any failures. Please omit personal identifiers and raw system logs.
+
+## Optional tweaks
+
+[AE9-Tweaks.ps1](AE9-Tweaks.ps1) is separate from the ACM wake fix and not needed for it. It makes five small, reversible changes that cut startup clutter. None of them changes sound quality, latency or DPC time. In a 30-second idle trace on the test PC, the Creative drivers had no measurable DPC or interrupt time.
+
+| Change | Gain | Cost |
+| --- | --- | --- |
+| Remove the Sound Blaster Command autostart entry | One fewer background app at login, no update check over plain HTTP | Open Sound Blaster Command yourself to change settings |
+| Set Creative Audio Service (`CTAudSvcService`) to manual | One fewer LocalSystem service | Dolby Digital Live, DTS encoding and input monitoring stop until you start the service |
+| Lower `CTHDASVC_Delay` from 10000 to 3000 ms | Saved settings are restored about 7 s sooner after login | None seen on the test PC |
+| Block Sound Blaster Command outbound traffic in Windows Firewall | Stops update checks and any analytics | No in-app update notices |
+| Set `AcmPollIntervalMs` to 250 ms (default 500) | The ACM knob is checked twice as often while idle | Untested; any gain is at most 250 ms on the first turn |
+
+Settings restore still works without the autostart entry, because the separate `CtxSvc32` service restores them. The `Acm*` value names and defaults come from [verzic/sb-ae9](https://github.com/verzic/sb-ae9)'s analysis of the Windows driver. They are stored per device under `HwSettings\11020071`, next to `AcmEnable12VLowWait`.
+
+Use the same steps as the main fix. It checks the same driver version and leaves any value it does not recognise untouched.
+
+```powershell
+.\AE9-Tweaks.ps1
+.\AE9-Tweaks.ps1 Apply -WhatIf
+.\AE9-Tweaks.ps1 Apply
+.\AE9-Tweaks.ps1 Undo
+```
+
+Apply and Undo need an administrator PowerShell. Shut down and power on afterwards to load the registry changes.
