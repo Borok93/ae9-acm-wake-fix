@@ -86,7 +86,9 @@ These are four observations on one PC. If you try it, [report your results](http
 | Set Creative Audio Service (`CTAudSvcService`) to manual | One fewer LocalSystem service | Dolby Digital Live, DTS encoding and input monitoring stop until you start the service |
 | Lower `CTHDASVC_Delay` from 10000 to 3000 ms | Saved settings are restored about 7 s sooner after login | None seen on the test PC |
 | Block Sound Blaster Command outbound traffic in Windows Firewall | Stops update checks and any analytics | No in-app update notices |
-| Set `AcmPollIntervalMs` to 250 ms (default 500) | The ACM knob is checked twice as often while idle | Untested; any gain is at most 250 ms on the first turn |
+| Set `AcmPollIntervalMs` to 250 ms (default 500) | The ACM knob is checked twice as often while idle | No clear difference noticed on the test PC; any gain is at most 250 ms on the first turn |
+
+Tested on the same PC across two shutdown and power-on cycles. All five changes persisted, the ACM woke both times, no codec recovery ran and the System event log showed no Creative errors.
 
 Settings restore still works without the autostart entry, because the separate `CtxSvc32` service restores them. The `Acm*` value names and defaults come from [verzic/sb-ae9](https://github.com/verzic/sb-ae9)'s analysis of the Windows driver. They are stored per device under `HwSettings\11020071`, next to `AcmEnable12VLowWait`.
 
